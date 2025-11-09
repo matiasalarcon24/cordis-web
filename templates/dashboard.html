@@ -1,0 +1,180 @@
+{% extends 'base.html' %} 
+
+{% block title %}Mis Memoriales{% endblock %}
+
+{% block content %}
+<main class="container">
+
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h1 style="margin-top:0;">Mis Memoriales</h1>
+          <p class="muted">Tu rol: <strong>{{ perfil.get_rol_display }}</strong></p>
+        </div>
+        {% if perfil.is_manager %}
+          <a href="{% url 'crear_memorial' %}" class="btn">Crear Nuevo Memorial</a>
+        {% endif %}
+      </div>
+      
+      <hr style="margin:18px 0; border:none; border-top:1px solid var(--color-borde);">
+
+      {% if memoriales_list %}
+        <div class="grid">
+          {% for memorial in memoriales_list %}
+            <div class="card">
+              
+              <div class="img-container-cuadrada">
+                {% if memorial.foto %}
+                  <img src="{{ memorial.foto.url }}" alt="Foto" class="img-cover">
+                {% endif %}
+              </div>
+              
+              <h2 style="margin-top:16px; margin-bottom: 0;">{{ memorial.nombre }}</h2>
+              <p class="muted" style="margin-top:4px;">ID: {{ memorial.id_perfil }}</p>
+              
+              <a href="{% url 'muro' memorial.id_perfil %}" class="btn" style="width: 100%; text-align: center;">Ver Muro</a>
+              
+              {% if perfil.is_manager %}
+                <div style="display:flex; gap:10px; margin-top: 10px;">
+                    <a href="{% url 'editar_memorial' memorial.id_perfil %}" class="btn btn-secondary" style="flex:1; text-align: center;">Editar</a>
+                    <a href="{% url 'gestionar_miembros' memorial.id_perfil %}" class="btn btn-secondary" style="flex:1; text-align: center;">Miembros</a>
+                    
+                    <button class="btn btn-danger" style="flex:1;"
+                            onclick="abrirModal(
+                              '{% url 'borrar_memorial' memorial.id_perfil %}', 
+                              '{{ memorial.nombre }}'
+                            )">
+                      Borrar
+                    </button>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Aún no tienes memoriales asociados. {% if perfil.is_manager %}¡Crea uno!{% endif %}</p>
+      {% endif %}
+    </div>
+</main>
+
+<div id="deleteModal" class="modal-backdrop">
+  <div class="modal-content">
+    <h1 style="margin-top:0;">¿Estás seguro?</h1>
+    <p>Estás a punto de borrar permanentemente el memorial de <strong id="modalMemorialName">...</strong>.</p>
+    <p style="font-weight: bold; color: #c00;">Esta acción no se puede deshacer.</p>
+    <form id="deleteForm" method="POST">
+      {% csrf_token %} 
+      <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-danger" type="submit">Sí, borrar permanentemente</button>
+    </form>
+  </div>
+</div>
+
+<div id="successModal" class="modal-backdrop">
+  <div class="modal-content">
+    <h1 style="margin-top:0;">¡Éxito!</h1>
+    <p id="successMessageText"></p>
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+      <a href="#" onclick="cerrarSuccessModal()" class="btn btn-secondary" style="flex: 1;">Cerrar</a>
+      <a href="{% url 'crear_memorial' %}" class="btn" style="flex: 2;">Añadir otro memorial</a>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+    /* =================================== */
+    /* =   LÓGICA DE POP-UPS (FETCH/AJAX) = */
+    /* =================================== */
+
+    var deleteModal = document.getElementById('deleteModal');
+    var deleteForm = document.getElementById('deleteForm');
+    var memorialName = document.getElementById('modalMemorialName');
+    
+    var successModal = document.getElementById('successModal');
+    var successMessageText = document.getElementById('successMessageText');
+    var anadirOtroBtn = successModal.querySelector('a[href*="crear_memorial"]');
+
+    function abrirModal(url, nombre) {
+      deleteForm.action = url;
+      memorialName.textContent = '"' + nombre + '"';
+      deleteModal.style.display = 'block';
+    }
+
+    function cerrarModal() {
+      deleteModal.style.display = 'none';
+    }
+
+    function cerrarSuccessModal() {
+      successModal.style.display = 'none';
+      if (anadirOtroBtn) anadirOtroBtn.style.display = 'inline-block';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        {% if messages %}
+          {% for message in messages %}
+            {% if message.tags == 'success' %}
+              successMessageText.textContent = '{{ message }}';
+              if (anadirOtroBtn) anadirOtroBtn.style.display = 'inline-block';
+              successModal.style.display = 'block';
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        
+        if (deleteForm) {
+            deleteForm.addEventListener('submit', function(event) {
+                event.preventDefault(); 
+                var form = event.target;
+                var url = form.action; 
+                var token = form.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+                cerrarModal(); 
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': token, 
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json()) 
+                .then(data => {
+                    if (data.status === 'success') {
+                        successMessageText.textContent = '¡Memorial borrado con éxito!';
+                        if (anadirOtroBtn) anadirOtroBtn.style.display = 'none'; 
+                        successModal.style.display = 'block';
+
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 3000); 
+                        
+                    } else {
+                        alert('Error: ' + (data.message || 'No se pudo borrar el memorial.'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error de red:', error);
+                    alert('Error de red al intentar borrar el memorial.');
+                });
+            });
+        }
+    });
+
+    window.onclick = function(event) {
+      if (event.target == deleteModal) {
+        cerrarModal();
+      }
+      if (event.target == successModal) {
+        cerrarSuccessModal();
+      }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %} 
+
+{% block title %}{{ memorial.nombre }}{% endblock %}
+
+{% block content %}
+<main class="container">
+
+    <div class="card">
+      
+      <div class="img-container-muro-header">
+        {% if memorial.foto %}
+          <img src="{{ memorial.foto.url }}" alt="Foto de {{ memorial.nombre }}" class="img-cover">
+        {% endif %}
+      </div>
+      
+      <h1 style="margin-top: 20px; margin-bottom: 0;">{{ memorial.nombre }}</h1>
+      <p class="muted" style="margin-top: 4px;">{{ memorial.fecha_nacimiento|date:"d M Y" }} — {{ memorial.fecha_fallecimiento|date:"d M Y" }}</p>
+      
+      {% if es_propietario %}
+        <p style="font-style: italic;">"{{ memorial.epitafio|default:"En paz descanse." }}"</p>
+      {% endif %}
+      
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary" style="margin-top: 15px;">Volver al Dashboard</a>
+    </div>
+
+    <div class="card">
+      <h3>Escribe una nueva publicación</h3>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-field">
+            <label for="{{ form.texto.id_for_label }}">{{ form.texto.label }}</label>
+            {{ form.texto }}
+        </div>
+        <div class="form-field">
+            <label for="{{ form.foto_post.id_for_label }}">{{ form.foto_post.label }}</label>
+            {{ form.foto_post }}
+        </div>
+        <button type="submit" class="btn">Publicar</button>
+      </form>
+    </div>
+
+    <h2 style="margin-top: 40px;">Recuerdos</h2>
+    {% for post in posts %}
+      <div class="card">
+        <p style="margin-top:0;">
+          <strong>{{ post.propietario.username }}</strong>
+          <span class="muted" style="font-size: 0.9em;"> - {{ post.fecha_creacion|timesince }} atrás</span>
+        </p>
+        <p>{{ post.texto|linebreaks }}</p>
+        
+        {% if post.foto_post %}
+          <div class="img-container-rectangular" style="margin-top: 10px;">
+             <img src="{{ post.foto_post.url }}" alt="Foto del post" class="img-cover">
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="muted">Aún no hay publicaciones en este muro. ¡Sé el primero!</p>
+      </div>
+    {% endfor %}
+</main>
+{% endblock %}

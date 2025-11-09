@@ -1,0 +1,103 @@
+{% extends 'base.html' %} 
+
+{% block title %}Registro{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intl-tel-input.css"/>
+  <style>
+    .iti { width: 100%; } 
+    /* Estilos para que form.as_p se vea bien */
+    .form-as-p p {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+    .form-as-p p input {
+        padding: 10px 12px;
+        border: 1px solid var(--color-borde);
+        border-radius: 10px;
+        font-family: var(--font-familia);
+    }
+    .form-as-p p label {
+        font-weight: 500;
+    }
+    .form-as-p ul.errorlist {
+        color: #c00;
+        list-style: none;
+        padding: 0;
+        margin: -5px 0 5px;
+    }
+    .form-as-p .helptext {
+        font-size: 0.8em;
+        color: var(--color-texto-secundario);
+        margin: 0;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<main class="container-estrecho">
+    <div class="card">
+      <h1 style="margin-top:0; text-align: center;">Crear una cuenta</h1>
+      
+      <form method="POST" class="form-as-p">
+        {% csrf_token %}
+        
+        {{ form.as_p }}
+        
+        <button class="btn" type="submit" style="width: 100%; margin-top: 10px;">Crear cuenta</button>
+      </form>
+      
+      <p class="muted" style="margin-top:20px; text-align: center;">¿Ya tienes una cuenta? <a href="{% url 'login' %}">Inicia sesión</a>.</p>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intl-tel-input.min.js"></script>
+<script>
+    /**
+     * Función que da formato a un RUT chileno mientras se escribe.
+     */
+    function formatRut(rutInput) {
+        var valor = rutInput.value.replace(/[^0-9kK.-]/g, '');
+        valor = valor.replace(/[.-]/g, '');
+        if (valor.length < 2) {
+            rutInput.value = valor;
+            return;
+        }
+        var cuerpo = valor.slice(0, -1);
+        var dv = valor.slice(-1).toUpperCase();
+        var cuerpoFormateado = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        rutInput.value = cuerpoFormateado + '-' + dv;
+    }
+
+    /**
+     * Lógica para "enganchar" los formateadores cuando la página cargue
+     */
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        var rutField = document.getElementById('id_rut');
+        if (rutField) {
+            rutField.addEventListener('keyup', function() {
+                formatRut(this);
+            });
+        }
+        
+        var phoneField = document.getElementById('id_telefono');
+        if (phoneField) {
+            var iti = window.intlTelInput(phoneField, {
+                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+                initialCountry: "auto",
+                geoIpLookup: function(callback) {
+                    fetch('https://ipinfo.io/json', { headers: { 'Accept': 'application/json' } })
+                        .then(response => response.json())
+                        .then(data => callback(data.country))
+                        .catch(() => callback('cl'));
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

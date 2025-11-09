@@ -1,0 +1,44 @@
+{% extends 'base.html' %} 
+
+{% block title %}Donde el recuerdo vive contigo{% endblock %}
+
+{% block content %}
+<main class="container">
+
+  <div class="card" style="text-align: center; padding: 48px 24px;">
+    <h1 style="font-size: 32px; margin: 0 0 10px;">Cordis: donde el recuerdo vive contigo</h1>
+    <p class="muted" style="max-width: 70ch; margin: 0 auto; line-height: 1.6;">
+      Plataforma de <strong>servicios conmemorativos</strong> enfocada en la memoria posterior al fallecimiento.
+      Memoriales físicos con <strong>QR</strong>, objetos personalizados y espacios digitales para honrar con
+      empatía y respeto. Innovación, privacidad y acompañamiento humano.
+    </p>
+  </div>
+
+  <div class="grid" style="margin-top: 20px;">
+    <section class="card">
+      <h2 style="margin-top:0;">¿Cómo funcionan los QR?</h2>
+      <p class="muted">
+        Cada memorial físico incluye un QR que apunta a la página pública. La información sensible, como el muro de recuerdos, se reserva solo para miembros y managers tras iniciar sesión.
+      </p>
+    </section>
+    
+    <section class="card">
+      <h2 style="margin-top:0;">Privacidad y Respeto</h2>
+      <p class="muted">
+        Exponemos solo datos básicos en la vista pública. Los detalles ampliados y las publicaciones familiares requieren autenticación y permiso del administrador del memorial.
+      </p>
+    </section>
+  </div>
+
+  {% if not user.is_authenticated %}
+    <section id="registro" class="card" style="margin-top: 20px; text-align: center;">
+      <h2 style="margin-top:0;">Crea tu espacio de memoria</h2>
+      <p class="muted">
+        Regístrate para comenzar a crear y administrar tus memoriales. Invita a familiares y amigos a compartir sus recuerdos en un espacio privado y seguro.
+      </p>
+      <a class="btn" href="{% url 'registro' %}" style="margin-top: 10px;">Ir a registro / acceso</a>
+    </section>
+  {% endif %}
+
+</main>
+{% endblock %}

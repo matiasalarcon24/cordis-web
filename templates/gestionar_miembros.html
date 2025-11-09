@@ -1,0 +1,63 @@
+{% extends 'base.html' %} 
+
+{% block title %}Gestionar Miembros — {{ memorial.nombre }}{% endblock %}
+
+{% block content %}
+<main class="container-estrecho">
+
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="card">
+      <h1 style="margin-top:0;">Gestionar Miembros</h1>
+      <p class="muted">Añade o quita miembros para el memorial de <strong>{{ memorial.nombre }}</strong>.</p>
+      
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary" style="margin-bottom: 15px;">Volver al Dashboard</a>
+
+      <hr style="margin: 20px 0; border:none; border-top:1px solid var(--color-borde);">
+
+      <h3>Añadir nuevo miembro</h3>
+      <p class="muted" style="font-size: 0.9em;">Invita a un usuario registrado usando su email.</p>
+      
+      <form method="POST" class="form-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <label for="email_a_anadir" class="muted" style="white-space: nowrap;">Email:</label>
+        <input type="email" name="email_a_anadir" id="email_a_anadir" required>
+        <button type="submit" class="btn">Añadir</button>
+      </form>
+      
+      <hr style="margin: 30px 0; border:none; border-top:1px solid var(--color-borde);">
+
+      <h3>Miembros Actuales</h3>
+      <ul class="user-list" style="list-style: none; padding: 0;">
+        {% for miembro in miembros_actuales %}
+          <li class="user-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-borde);">
+            <div class="user-info">
+              <strong>{{ miembro.username }}</strong>
+              <span class="muted" style="font-size: 0.9em; margin-left: 8px;">({{ miembro.email }})</span>
+            </div>
+            
+            <div>
+              <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ miembro.id }}">
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="btn btn-danger">Quitar</button>
+              </form>
+            </div>
+          </li>
+        {% empty %}
+          <li style="padding: 12px 0;">
+            <p class="muted">Aún no has añadido a ningún miembro.</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+</main>
+{% endblock %}

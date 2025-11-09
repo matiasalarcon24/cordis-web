@@ -1,0 +1,308 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cordis — {% block title %}Donde el recuerdo vive{% endblock %}</title>
+    <link rel="icon" href="data:," />
+    
+    <style>
+        /* --- PALETA DE COLORES Y FUENTES --- */
+        :root {
+            --color-fondo: #fbfaf5; /* Un beige muy suave */
+            --color-superficie: #ffffff; /* Blanco para las tarjetas */
+            --color-borde: #e5e7eb;
+            --color-texto-principal: #1f2937; /* Negro/Gris oscuro */
+            --color-texto-secundario: #6b7280; /* Gris */
+            --font-familia: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0;
+            font-family: var(--font-familia);
+            color: var(--color-texto-principal);
+            background-color: var(--color-fondo);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+        .container-estrecho {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+        
+        /* --- TARJETAS (CARD) --- */
+        .card {
+            border: 1px solid var(--color-borde);
+            border-radius: 16px;
+            padding: 24px;
+            background-color: var(--color-superficie);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        /* --- BARRA DE NAVEGACIÓN --- */
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--color-borde);
+            background: var(--color-superficie);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+        .nav-brand {
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+        }
+        .nav-brand-logo {
+            height: 28px;
+            width: 28px;
+            border-radius: 50%; /* Lo hace circular */
+            margin-right: 8px; /* Espacio entre el logo y el texto */
+            object-fit: cover;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        /* --- BOTONES (BTN) --- */
+        .btn {
+            padding: 8px 14px;
+            border: 1px solid var(--color-texto-principal);
+            border-radius: 999px;
+            text-decoration: none;
+            color: var(--color-texto-principal);
+            display: inline-block;
+            background-color: var(--color-superficie);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            background-color: var(--color-texto-principal);
+            color: var(--color-superficie);
+        }
+        .btn-danger {
+            border-color: #c00;
+            color: #c00;
+        }
+        .btn-danger:hover {
+            background-color: #c00;
+            color: var(--color-superficie);
+        }
+        .btn-secondary {
+            border-color: var(--color-borde);
+            background-color: #fafafa;
+            color: var(--color-texto-secundario);
+        }
+        .btn-secondary:hover {
+            background-color: #f0f0f0;
+            color: var(--color-texto-principal);
+        }
+        
+        /* --- TEXTOS --- */
+        .muted {
+            color: var(--color-texto-secundario);
+        }
+        
+        /* --- FORMULARIOS --- */
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .form-field label {
+            font-weight: 500;
+        }
+        .form-field input,
+        .form-field textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--color-borde);
+            border-radius: 10px;
+            font-family: var(--font-familia);
+            width: 100%;
+        }
+        .form-inline { display: flex; gap: 10px; align-items: center; }
+        .form-inline input[type="email"] { flex: 1; }
+
+        .form-as-p p {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .form-as-p p input {
+            padding: 10px 12px;
+            border: 1px solid var(--color-borde);
+            border-radius: 10px;
+            font-family: var(--font-familia);
+        }
+        .form-as-p p label {
+            font-weight: 500;
+        }
+        .form-as-p ul.errorlist {
+            color: #c00;
+            list-style: none;
+            padding: 0;
+            margin: -5px 0 5px;
+        }
+        .form-as-p .helptext {
+            font-size: 0.8em;
+            color: var(--color-texto-secundario);
+            margin: 0;
+        }
+
+        /* --- MENSAJES Y ERRORES --- */
+        .messages { list-style: none; padding: 0; margin: 0 0 20px 0; }
+        .messages li { padding: 15px; border-radius: 8px; }
+        .messages li.success { background-color: #d1fae5; color: #065f46; }
+        .messages li.error { background-color: #fee2e2; color: #991b1b; }
+        .messages li.warning { background-color: #fef3c7; color: #92400e; }
+        
+        /* --- CLASES PARA IMÁGENES (ARMÓNICAS) --- */
+        .img-container-cuadrada {
+            position: relative;
+            width: 100%;
+            padding-top: 100%; 
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+        }
+        .img-container-rectangular {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; 
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+        }
+        .img-container-muro-header {
+            position: relative;
+            width: 100%;
+            /* 35% es una proporción ancha, tipo "banner" */
+            padding-top: 55%; 
+            border-radius: 30px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+        }
+        .img-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+        }
+        
+        /* --- ESTRUCTURA (GRID) --- */
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+
+        /* --- MODALES (POP-UPS) --- */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: var(--color-superficie);
+            margin: 15% auto;
+            padding: 24px;
+            border: 1px solid #888;
+            border-radius: 16px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        /* =================================== */
+        /* =     ESTILOS RESPONSIVOS (MÓVIL) = */
+        /* =================================== */
+        @media (max-width: 768px) {
+        
+            .container,
+            .container-estrecho {
+                padding: 20px 15px;
+            }
+            .nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .nav-menu {
+                flex-direction: column;
+                width: 100%;
+                align-items: stretch;
+            }
+            .nav-menu .btn {
+                text-align: center;
+                width: 100%;
+            }
+            .nav-menu span {
+                text-align: center;
+                margin-bottom: 5px;
+            }
+            h1 {
+                font-size: 28px;
+            }
+        }
+        
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <nav class="nav">
+        <a class="nav-brand" href="{% url 'index' %}">
+          <img src="{% static 'images/Logo.png' %}" alt="Logo Cordis" class="nav-brand-logo">
+          <span>Cordis</span>
+        </a>
+        
+        <div class="nav-menu">
+          {% if user.is_authenticated %}
+            <span class="muted" style="margin-right: 10px;">Hola, {{ user.username }}</span>
+            <a class="btn btn-secondary" href="{% url 'dashboard' %}">Mis Memoriales</a> 
+            <a class="btn" href="{% url 'logout' %}">Cerrar sesión</a>
+          {% else %}
+            <a class="btn btn-secondary" href="{% url 'login' %}">Iniciar sesión</a>
+            <a class="btn" href="{% url 'registro' %}">Registrarse</a>
+          {% endif %}
+        </div>
+    </nav>
+
+    {% block content %}
+    {% endblock %}
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
